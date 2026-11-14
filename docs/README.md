@@ -13,6 +13,10 @@ Every document has the same shape:
 
 Do not advance past a `## Verify` block that fails.
 
+**Start here:** [20 — Architecture map](./20-architecture-map.md) draws all of the below at once —
+every table and foreign key, the three copies of a form schema, the six validation layers, and the
+submission request end to end.
+
 ## Order
 
 ### Phase A — foundation
@@ -62,28 +66,43 @@ Follows the implementation order in PRD §15.
 | 18 | [Testing](./18-testing.md) | The PRD §15 test checklist, implemented |
 | 19 | [Docker, deployment & README](./19-deployment.md) | Dockerfile, CI, a truthful README |
 
+### Reference
+
+| # | Document | Gives you |
+|---|---|---|
+| 20 | [Architecture map](./20-architecture-map.md) | Every diagram in one place: ER model, schema lifecycle, validation layers, submission sequence |
+| 21 | [Dashboard & analytics](./21-dashboard.md) | `GET /dashboard` account overview and `GET /forms/:id/submissions/stats` |
+
 ## Progress checklist
 
-- [ ] 00 Prerequisites
-- [ ] 01 Module layout
-- [ ] 02 Config
-- [ ] 03 Database & migrations
-- [ ] 04 Logger
-- [ ] 05 Request context
-- [ ] 06 Exceptions
-- [ ] 07 Bootstrap
-- [ ] 08 Health
+Status verified against the working tree on 20 October 2026. Docs 02–08, 10, 11 and 15–17 are complete — the whole
+form/submission product path works end to end. What remains is auth, users and the
+operational layer. **[`PENDING.md`](./PENDING.md) is the detailed
+breakdown** — per-endpoint status, known defects and the suggested work order.
+
+- [ ] 00 Prerequisites — ~ Postgres and deps in place; stray `src/.env` not deleted
+- [ ] 01 Module layout — ~ `submissions/` correct; `api-keys/`+`templates/` not deleted, `mail/`+`health/` not created
+- [x] 02 Config — full Joi schema + `AppConfigService` typed getters; fails fast on a missing secret
+- [x] 03 Database & migrations — `synchronize: false`, snake_case strategy, shared DataSource, 2 migrations applied
+- [x] 04 Logger — pino, with `authorization`/`cookie` redaction
+- [x] 05 Request context — AsyncLocalStorage + `X-Request-Id`, ahead of the body parser
+- [x] 06 Exceptions — 18 error codes, domain exceptions, structured `FieldError[]`, requestId, 422 validation
+- [x] 07 Bootstrap — `/api/v1` (health excluded), helmet, CORS, cookie-parser, 256 KiB limit, shutdown hooks
+- [x] 08 Health — `/health/live` and `/health/ready`, outside the envelope and the HTTP log
 - [ ] 09 Swagger
-- [ ] 10 Common utilities
-- [ ] 11 Rate limiting
-- [ ] 12 Entities
-- [ ] 13 Auth
-- [ ] 14 Users & Mail
-- [ ] 15 Forms
-- [ ] 16 Validation
-- [ ] 17 Submissions
-- [ ] 18 Testing
+- [x] 10 Common utilities — decorators, envelope, validation options, `PaginationQueryDto`, `paginate()`, `UuidParam`, barrel
+- [x] 11 Rate limiting — three scoped throttlers + form-wide ceiling; health exempt
+- [ ] 12 Entities — ~ 4 of 7 tables, all migration-built; `AuthIdentity`/`Session`/`AuthToken` belong to doc 13
+- [ ] 13 Auth — ~ register + login only; 8 endpoints missing (the secret is now real)
+- [ ] 14 Users & Mail — ~ `UsersService` written but has no controller; no Mail module
+- [x] 15 Forms — all 7 endpoints, ownership in every mutation predicate
+- [x] 16 Validation — schema/field DTOs and `AnswerValidatorService` (44 passing tests)
+- [x] 17 Submissions — all 6 routes: locked submit, idempotency, honeypot, owner reads, streamed CSV
+- [ ] 18 Testing — 9 of 16 suites fail to load (Jest/ESM config); 94 tests pass
 - [ ] 19 Deployment
+- [ ] 21 Dashboard & analytics — `GET /dashboard` + per-form stats; neither is in PRD §12
+
+Key: `[x]` done · `~` partially done · plain `[ ]` not started.
 
 ## Conventions used throughout
 
@@ -96,3 +115,9 @@ Follows the implementation order in PRD §15.
 | Never log credentials, tokens, OAuth codes or submitted answers | PRD §14 |
 | DTOs whitelist properties and reject unknown ones | PRD §11 |
 | Production migrates; it never uses `synchronize` | PRD §10 |
+
+## In-depth learning guides
+
+- [Passport.js: from your first request to confident debugging](./passportjs-master-guide.md) — line-by-line explanations of the current integration, proposed local/JWT implementations, sessions, OAuth, troubleshooting, tests, and practice labs.
+
+- [API response format](./api-responses.md) — automatic success/error envelopes, custom messages, pagination metadata, and frontend usage.

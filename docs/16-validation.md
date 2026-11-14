@@ -1,5 +1,8 @@
 # 16 — Schema & answer validation
 
+> For how this document fits the whole system — the tables, the three copies of a schema, and
+> where each validation layer sits — see [20 — Architecture map](./20-architecture-map.md).
+
 ## Why
 
 PRD §11 names the problem directly:

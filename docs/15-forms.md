@@ -26,6 +26,50 @@ Plus §6's optimistic concurrency for autosave, and §7's draft/published separa
 | POST | `/forms/:formId/publish` | Publish/republish saved draft |
 | POST | `/forms/:formId/unpublish` | Disable public access |
 
+## How it connects
+
+Everything the module touches, and the doc each piece comes from.
+
+```mermaid
+graph LR
+    Client["HTTP client"]
+
+    subgraph guards["Guards — doc 13"]
+        Jwt["JwtAuthGuard<br/>global"]
+        Verified["VerifiedEmailGuard<br/>PRD §4"]
+    end
+
+    subgraph forms["FormsModule"]
+        Ctrl["FormsController"]
+        Svc["FormsService"]
+        Dto["CreateFormDto<br/>UpdateFormDto<br/>PublishFormDto"]
+    end
+
+    subgraph shared["Shared"]
+        Common["@CurrentUser · UuidParam<br/>PaginatedDto · FormQueryDto<br/>doc 10"]
+        Errors["NotFoundError · DraftConflictError<br/>AnswerValidationError<br/>doc 06"]
+        Schema["FormSchemaDto · FormSettingsDto<br/>doc 16"]
+    end
+
+    Entity[("Form entity<br/>doc 12")]
+    Db[("Postgres")]
+    Subs["SubmissionsModule<br/>doc 17"]
+    Public["GET /public/forms/:slug"]
+
+    Client --> Jwt --> Verified --> Ctrl
+    Ctrl --> Dto
+    Dto --> Schema
+    Ctrl --> Svc
+    Ctrl --> Common
+    Svc --> Entity --> Db
+    Svc -.-> Errors
+    Entity -->|"publishedSnapshot<br/>publicationVersion"| Subs
+    Entity -->|"slug"| Public
+```
+
+Read it as the cross-reference map: an arrow into `FormsModule` is something another
+doc builds; an arrow out is something another doc consumes.
+
 ## 1. The ownership rule, concretely
 
 The difference §3 is pointing at:
@@ -220,7 +264,33 @@ async findOwned(formId: string, userId: string): Promise<Form> {
   if (!form) throw new NotFoundError('Form not found');
   return form;
 }
+```
 
+The two-tab race the `WHERE` clause settles:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant A as Tab A
+    participant B as Tab B
+    participant PG as Postgres
+    A->>PG: GET /forms/:id → draftRevision 0
+    B->>PG: GET /forms/:id → draftRevision 0
+    A->>PG: UPDATE ... WHERE id, user_id, draft_revision = 0
+    PG-->>A: affected 1 — draft_revision now 1
+    B->>PG: UPDATE ... WHERE id, user_id, draft_revision = 0
+    PG-->>B: affected 0 — predicate no longer matches
+    B->>PG: one scoped read — does this form exist for me?
+    alt visible to B
+        PG-->>B: draftRevision 1
+        B-->>B: DraftConflictError(1) → 409
+    else not found or not owned
+        PG-->>B: null
+        B-->>B: NotFoundError → 404
+    end
+```
+
+```ts
 /**
  * PRD §6: autosave with optimistic concurrency.
  *
@@ -279,6 +349,30 @@ async remove(formId: string, userId: string): Promise<void> {
 ```
 
 ## 6. Publish and unpublish
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Draft: POST /forms — revision 0, version 0, snapshot null
+
+    Draft --> Draft: PATCH — draft_revision + 1
+    Published --> Published: PATCH — draft_revision + 1, snapshot untouched
+
+    Draft --> Published: POST /publish — validate, snapshot, version + 1
+    Published --> Published: POST /publish again — version + 1
+
+    Published --> Draft: POST /unpublish — snapshot null, version KEPT
+
+    Draft --> [*]: DELETE — cascades submissions
+    Published --> [*]: DELETE
+
+    note right of Published
+        Draft edits never reach the public
+        form until Publish Changes (PRD §7).
+        publicationVersion only ever grows,
+        so a stale client can never match.
+    end note
+```
 
 PRD §7:
 
@@ -355,6 +449,24 @@ async unpublish(formId: string, userId: string): Promise<Form> {
 Leaving `publicationVersion` alone on unpublish is subtle but necessary. Reset it to 0 and a respondent holding a page
 rendered at version 3 could, after an unpublish/republish cycle, submit successfully against a different form
 definition that happens to be numbered 3 again.
+
+Which columns each reader sees:
+
+```mermaid
+graph LR
+    subgraph row["forms row"]
+        DS["draftSchema<br/>draftSettings<br/>draftRevision"]
+        PS["publishedSnapshot<br/>publicationVersion"]
+    end
+
+    Patch["PATCH /forms/:id"] -->|writes| DS
+    DS -->|"structuredClone at publish"| PS
+    Owner["Owner routes<br/>GET /forms/:id"] -->|reads| DS
+    Respondent["GET /public/forms/:slug<br/>POST submissions · doc 17"] -->|reads only| PS
+```
+
+The clone is the whole separation: share the reference and a later `PATCH` would mutate
+what respondents are looking at.
 
 ### Publication validation
 
@@ -446,6 +558,36 @@ private validateSchemaLimits(schema: FormSchemaDto): void {
 ```
 
 ## 7. The controller
+
+One request, end to end:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant J as JwtAuthGuard<br/>doc 13
+    participant V as VerifiedEmailGuard<br/>PRD §4
+    participant P as ValidationPipe<br/>doc 07
+    participant Ct as FormsController
+    participant Sv as FormsService
+    participant PG as Postgres
+    C->>J: PATCH /forms/:id + Bearer token
+    J-->>C: 401 if token missing or invalid
+    J->>V: request.user
+    V-->>C: 403 if email unverified
+    V->>P: body
+    P-->>C: 422 if unknown property or bad type
+    P->>Ct: UpdateFormDto
+    Ct->>Sv: updateDraft(formId, userId from @CurrentUser, dto)
+    Sv->>PG: UPDATE ... WHERE id = :formId AND user_id = :userId
+    alt affected = 1
+        PG-->>Sv: updated
+        Sv-->>C: 200 FormResponseDto
+    else affected = 0
+        PG-->>Sv: nothing matched
+        Sv-->>C: 404 — not found or not yours, §3
+    end
+```
 
 ```ts
 @ApiTags('Forms')
