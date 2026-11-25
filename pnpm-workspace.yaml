@@ -2,4 +2,5 @@ allowBuilds:
   '@parcel/watcher': true
   '@scarf/scarf': true
   argon2: true
+  protobufjs: false
   unrs-resolver: true

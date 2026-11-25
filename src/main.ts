@@ -8,7 +8,8 @@ import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
 import { VALIDATION_PIPE_OPTIONS } from './common/pipes/validation.options';
 import { AppConfigService } from './config/app-config.service';
-import { requestIdMiddleware } from './common/middleware/request-id.middleware';
+import { metricsMiddleware } from './common/middleware/request-id.middleware';
+import { PrometheusService } from './modules/prometheus/prometheus.service';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
@@ -20,7 +21,7 @@ async function bootstrap(): Promise<void> {
   const config = app.get(AppConfigService);
   const isProduction = config.isProduction();
 
-  app.use(requestIdMiddleware);
+  // app.use(requestIdMiddleware);
 
   if (config.getTrustProxy()) {
     app.set('trust proxy', 1);
@@ -59,6 +60,7 @@ async function bootstrap(): Promise<void> {
   });
 
   app.useGlobalPipes(new ValidationPipe(VALIDATION_PIPE_OPTIONS));
+  app.use(metricsMiddleware(app.get(PrometheusService)));
 
   // TODO: doc 09 registers Swagger here, for non-production only.
 

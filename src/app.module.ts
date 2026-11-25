@@ -17,6 +17,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { HealthModule } from './modules/health/health.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { PrometheusModule } from './modules/prometheus/prometheus.module';
 
 @Module({
   imports: [
@@ -77,6 +78,7 @@ import { AuthModule } from './modules/auth/auth.module';
     HealthModule,
     NotificationModule,
     AuthModule,
+    PrometheusModule,
   ],
   controllers: [],
   providers: [],
