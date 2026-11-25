@@ -1,0 +1,148 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "2xx": {
+                "name": "2xx",
+                "path": "::2xx",
+                "id": "67e352a901723dd785c9b2fe7ab99432",
+                "passes": 137515,
+                "fails": 0
+            },
+            "not throttled": {
+                "fails": 0,
+                "name": "not throttled",
+                "path": "::not throttled",
+                "id": "88932f1f326f20988104934def763879",
+                "passes": 137515
+            }
+        }
+    },
+    "metrics": {
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0
+        },
+        "http_req_receiving": {
+            "p(90)": 0.038,
+            "p(95)": 0.052,
+            "avg": 0.02270351221640246,
+            "min": 0.006,
+            "med": 0.019,
+            "max": 0.827
+        },
+        "http_req_sending": {
+            "max": 0.503,
+            "p(90)": 0.011,
+            "p(95)": 0.013,
+            "avg": 0.006277246945896638,
+            "min": 0.001,
+            "med": 0.005
+        },
+        "iteration_duration": {
+            "p(95)": 260.29127879999993,
+            "avg": 78.42358385691884,
+            "min": 0.949416,
+            "med": 50.587791,
+            "max": 349.5705,
+            "p(90)": 206.0181666
+        },
+        "http_reqs": {
+            "count": 137520,
+            "rate": 527.3294690140042
+        },
+        "http_req_duration": {
+            "p(90)": 205.95680000000002,
+            "p(95)": 260.23109999999997,
+            "avg": 78.37462173502114,
+            "min": 0.928,
+            "med": 50.552499999999995,
+            "max": 696.734,
+            "thresholds": {
+                "p(95)<800": false,
+                "p(99)<1500": false
+            }
+        },
+        "http_req_blocked": {
+            "avg": 0.0015611983711479767,
+            "min": 0,
+            "med": 0.001,
+            "max": 1.446,
+            "p(90)": 0.002,
+            "p(95)": 0.003
+        },
+        "data_sent": {
+            "count": 33427229,
+            "rate": 128178.90429886215
+        },
+        "http_req_connecting": {
+            "avg": 0.0002099040139616056,
+            "min": 0,
+            "med": 0,
+            "max": 0.519,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_waiting": {
+            "avg": 78.34564097585832,
+            "min": 0.915,
+            "med": 50.5285,
+            "max": 696.557,
+            "p(90)": 205.9272,
+            "p(95)": 260.19719999999995
+        },
+        "vus_max": {
+            "min": 100,
+            "max": 100,
+            "value": 100
+        },
+        "data_received": {
+            "count": 180271322,
+            "rate": 691262.2201040763
+        },
+        "checks": {
+            "passes": 275030,
+            "fails": 0,
+            "value": 1
+        },
+        "iterations": {
+            "count": 137515,
+            "rate": 527.3102961857242
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 78.37462173502114,
+            "min": 0.928,
+            "med": 50.552499999999995,
+            "max": 696.734,
+            "p(90)": 205.95680000000002,
+            "p(95)": 260.23109999999997
+        },
+        "vus": {
+            "max": 100,
+            "value": 4,
+            "min": 1
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 137520,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        }
+    },
+    "setup_data": {
+        "email": "k6-loadtest-1795554033995@openforms.test",
+        "formId": "311dbbc2-0f1a-4daf-8662-0ac120be7953",
+        "publicationVersion": 1,
+        "slug": "k6-load-test-1795554033-393f9a35",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0NDdhZjEzMC05ZTNmLTRlMWYtYjQ1ZS02YWIwNDdlODRjY2YiLCJpYXQiOjE3OTU1NTQwMzQsImV4cCI6MTc5NTU1NDkzNH0._3nAXOFTjGsajZyR4kPxqDc28exgG_Smfop0DIDrkw8"
+    }
+}

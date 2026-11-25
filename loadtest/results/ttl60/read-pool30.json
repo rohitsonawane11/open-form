@@ -1,0 +1,148 @@
+{
+    "root_group": {
+        "checks": {
+            "200": {
+                "path": "::200",
+                "id": "4230b0c1b1cb609da348fcf04ffd96f4",
+                "passes": 330646,
+                "fails": 0,
+                "name": "200"
+            },
+            "not throttled": {
+                "name": "not throttled",
+                "path": "::not throttled",
+                "id": "88932f1f326f20988104934def763879",
+                "passes": 330646,
+                "fails": 0
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {}
+    },
+    "metrics": {
+        "http_req_duration": {
+            "med": 46.489,
+            "max": 1269.393,
+            "p(90)": 160.066,
+            "p(95)": 169.016,
+            "avg": 65.2669178862303,
+            "min": 0.416,
+            "thresholds": {
+                "p(95)<500": false,
+                "p(99)<1000": false
+            }
+        },
+        "http_req_tls_handshaking": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0
+        },
+        "vus_max": {
+            "value": 200,
+            "min": 200,
+            "max": 200
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 330651,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_req_waiting": {
+            "avg": 65.252042307448,
+            "min": 0.406,
+            "med": 46.471,
+            "max": 1269.064,
+            "p(90)": 160.053,
+            "p(95)": 168.998
+        },
+        "vus": {
+            "value": 4,
+            "min": 0,
+            "max": 200
+        },
+        "checks": {
+            "passes": 661292,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_sending": {
+            "med": 0.002,
+            "max": 2.577,
+            "p(90)": 0.004,
+            "p(95)": 0.005,
+            "avg": 0.0026016827410110213,
+            "min": 0
+        },
+        "http_req_blocked": {
+            "max": 4.995,
+            "p(90)": 0.001,
+            "p(95)": 0.001,
+            "avg": 0.0007979107881130472,
+            "min": 0,
+            "med": 0.001
+        },
+        "data_received": {
+            "count": 634145308,
+            "rate": 2426356.0871164664
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(95)": 169.016,
+            "avg": 65.2669178862303,
+            "min": 0.416,
+            "med": 46.489,
+            "max": 1269.393,
+            "p(90)": 160.066
+        },
+        "iteration_duration": {
+            "min": 0.431209,
+            "med": 46.513646,
+            "max": 249.665958,
+            "p(90)": 160.086229,
+            "p(95)": 169.04208375,
+            "avg": 65.2877572400822
+        },
+        "http_req_connecting": {
+            "p(95)": 0,
+            "avg": 0.00011264747422508935,
+            "min": 0,
+            "med": 0,
+            "max": 0.608,
+            "p(90)": 0
+        },
+        "data_sent": {
+            "count": 97211731,
+            "rate": 371949.88636733475
+        },
+        "iterations": {
+            "count": 330646,
+            "rate": 1265.112151205432
+        },
+        "http_reqs": {
+            "count": 330651,
+            "rate": 1265.1312821211425
+        },
+        "http_req_receiving": {
+            "avg": 0.012273896041449822,
+            "min": 0.005,
+            "med": 0.009,
+            "max": 2.739,
+            "p(90)": 0.017,
+            "p(95)": 0.024
+        }
+    },
+    "setup_data": {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjZWE4NzMzOC00MmVmLTRiYWItYTRkOC1jNGU3OTU3ZDhmNmQiLCJpYXQiOjE3OTU1NTMzNTcsImV4cCI6MTc5NTU1NDI1N30.L7sEs6KZrFyZLAqgbaWUnDiGtla7UayuH_PlU0ZvKXM",
+        "email": "k6-loadtest-1795553356305@openforms.test",
+        "formId": "f8ee73cb-c34f-44ad-a181-d08b83178c55",
+        "publicationVersion": 1,
+        "slug": "k6-load-test-1795553356-ecfc49f0"
+    }
+}

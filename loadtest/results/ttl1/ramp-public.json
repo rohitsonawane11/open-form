@@ -1,0 +1,148 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "200": {
+                "path": "::200",
+                "id": "4230b0c1b1cb609da348fcf04ffd96f4",
+                "passes": 1488703,
+                "fails": 0,
+                "name": "200"
+            },
+            "not throttled": {
+                "id": "88932f1f326f20988104934def763879",
+                "passes": 1488703,
+                "fails": 0,
+                "name": "not throttled",
+                "path": "::not throttled"
+            }
+        }
+    },
+    "metrics": {
+        "vus": {
+            "value": 8,
+            "min": 1,
+            "max": 200
+        },
+        "vus_max": {
+            "value": 200,
+            "min": 200,
+            "max": 200
+        },
+        "http_req_connecting": {
+            "avg": 0.00001793501479134926,
+            "min": 0,
+            "med": 0,
+            "max": 0.334,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "data_received": {
+            "count": 2091635602,
+            "rate": 8022196.152190499
+        },
+        "checks": {
+            "passes": 2977406,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 1488708,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 14.475940200495922,
+            "min": 0.264,
+            "med": 13.035,
+            "max": 646.929,
+            "p(90)": 33.271,
+            "p(95)": 34.7
+        },
+        "iteration_duration": {
+            "avg": 14.494602699752283,
+            "min": 0.273584,
+            "med": 13.053709,
+            "max": 92.542542,
+            "p(90)": 33.2880328,
+            "p(95)": 34.7175
+        },
+        "http_req_blocked": {
+            "med": 0.001,
+            "max": 1.494,
+            "p(90)": 0.001,
+            "p(95)": 0.001,
+            "avg": 0.0006363705978519952,
+            "min": 0
+        },
+        "http_req_duration": {
+            "max": 646.929,
+            "p(90)": 33.271,
+            "p(95)": 34.7,
+            "avg": 14.475940200495922,
+            "min": 0.264,
+            "med": 13.035,
+            "thresholds": {
+                "p(95)<500": false,
+                "p(99)<1000": false
+            }
+        },
+        "http_req_waiting": {
+            "avg": 14.462622459878267,
+            "min": 0.253,
+            "med": 13.022,
+            "max": 646.68,
+            "p(90)": 33.26,
+            "p(95)": 34.688
+        },
+        "iterations": {
+            "count": 1488703,
+            "rate": 5709.7266210878215
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "data_sent": {
+            "rate": 696593.5782860566,
+            "count": 181623573
+        },
+        "http_req_sending": {
+            "avg": 0.002145151366161447,
+            "min": 0,
+            "med": 0.002,
+            "max": 1.47,
+            "p(90)": 0.003,
+            "p(95)": 0.004
+        },
+        "http_reqs": {
+            "count": 1488708,
+            "rate": 5709.745797937137
+        },
+        "http_req_receiving": {
+            "min": 0.005,
+            "med": 0.009,
+            "max": 5.543,
+            "p(90)": 0.015,
+            "p(95)": 0.024,
+            "avg": 0.011172589251874365
+        }
+    },
+    "setup_data": {
+        "formId": "4c3832d7-960c-4712-bab1-eab89545798d",
+        "publicationVersion": 1,
+        "slug": "k6-load-test-1795555844-628fdf5c",
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlYTRiNWFhMC1iMWY0LTQ4MjctOWI5Ni1lNDc5M2M3MjU3YzAiLCJpYXQiOjE3OTU1NTU4NDUsImV4cCI6MTc5NTU1Njc0NX0.jnznMiO7mZ2aVLwm7fSPLozzWOPp-24-Z8oWf91cs5I",
+        "email": "k6-loadtest-1795555844536@openforms.test"
+    }
+}
