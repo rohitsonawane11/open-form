@@ -34,7 +34,7 @@ export const buildDataSourceOptions = (
   // synchronization." False in EVERY environment, not just production — the
   // schema you develop against must be the schema migrations produce, or the
   // migrations are written blind and first tested on deploy.
-  synchronize: true,
+  synchronize: false,
 
   logging: env.DB_LOGGING === 'true' ? ['query', 'error'] : ['error'],
   namingStrategy: new SnakeNamingStrategy(),
@@ -45,4 +45,25 @@ export const buildDataSourceOptions = (
   // Never on boot. Migrations are a deploy step (doc 19), so a crash-looping
   // container cannot half-apply one.
   migrationsRun: false,
+
+  /**
+   * node-postgres pool settings. Without this block the driver applies its
+   * default of max=10 for the WHOLE process — every endpoint, every concurrent
+   * request, sharing ten connections.
+   *
+   * Sized as (postgres max_connections - admin headroom) / app instances.
+   * Postgres' own default is 100, so 30 leaves room for a few instances plus
+   * psql. More instances means fewer each; the arithmetic is yours, not a
+   * number to copy.
+   */
+  extra: {
+    max: Number(env.DB_POOL_MAX ?? 30),
+    // Fail fast rather than queue forever. Without this a saturated pool turns
+    // into requests that hang until the client gives up — indistinguishable
+    // from a hung server, and producing no error metric at all.
+    connectionTimeoutMillis: 5000,
+    // Hand idle connections back so a traffic spike does not leave 30 idle
+    // Postgres backends per instance holding memory.
+    idleTimeoutMillis: 30000,
+  },
 });
