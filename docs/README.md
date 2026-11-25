@@ -121,3 +121,10 @@ Key: `[x]` done · `~` partially done · plain `[ ]` not started.
 - [Passport.js: from your first request to confident debugging](./passportjs-master-guide.md) — line-by-line explanations of the current integration, proposed local/JWT implementations, sessions, OAuth, troubleshooting, tests, and practice labs.
 
 - [API response format](./api-responses.md) — automatic success/error envelopes, custom messages, pagination metadata, and frontend usage.
+
+- [Observability: Prometheus, Grafana, Loki, Alertmanager](./observability/README.md) — a 14-chapter
+  series from an empty `/metrics` endpoint to a provisioned metrics, logs and alerting stack: the
+  exposition format and PromQL from scratch, RED instrumentation for all 27 endpoints, database and
+  domain metrics, the three infrastructure exporters ranked, dashboards and data sources as
+  committed files, shipping pino's logs into Loki with Grafana Alloy, symptom-based alerting, and
+  SLO burn-rate alerts.
