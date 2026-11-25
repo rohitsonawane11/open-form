@@ -1,0 +1,24 @@
+# grafana/provisioning/dashboards/default.yml
+apiVersion: 1
+
+providers:
+  - name: 'open-form'
+    orgId: 1
+    # The folder these appear in inside Grafana. Created if absent.
+    folder: 'OpenForms'
+    type: file
+    # Deleting a JSON file deletes the dashboard. Set true and Grafana keeps
+    # orphans after you remove a file, which is how you end up with two
+    # dashboards of the same name and no idea which is live.
+    disableDeletion: false
+    # Re-read the directory this often. Edit JSON, wait ten seconds, refresh —
+    # no restart. This is the loop that makes dashboard-as-code bearable.
+    updateIntervalSeconds: 10
+    # Lets you experiment in the UI. Be aware those edits are NOT written back
+    # to the file and are discarded on the next reload — export and commit
+    # instead. Set false once the dashboard has settled and the UI will show it
+    # as read-only, which is the honest state.
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: true

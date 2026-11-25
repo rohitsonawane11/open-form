@@ -12,11 +12,39 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-openform} -d ${POSTGRES_DB:-openform}"]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-openform} -d ${POSTGRES_DB:-openform}" ]
       interval: 5s
       timeout: 5s
       retries: 10
       start_period: 10s
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9000:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus
+      - prometheus_data:/prometheus
 
+  grafana:
+    image: grafana/grafana-enterprise
+    container_name: grafana
+    ports:
+      - "5001:3000"
+    volumes:
+      # Grafana's own SQLite database: users, preferences, and any dashboard
+      # created by hand in the UI. Provisioned files do NOT live here.
+      # (The volume is named grafana-loki for historical reasons; it holds no
+      # Loki data. Renaming it would mean recreating it and losing anything
+      # built in the UI, so it is left alone.)
+      - grafana-loki:/var/lib/grafana
+      # Datasources and dashboard providers, read at startup and re-read on a
+      # schedule. Read-only: Grafana must never write to files this repo owns.
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      # Dashboard JSON, the path the provider in provisioning/dashboards points
+      # at. Also read-only — edits are made in the repo, not in the container.
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
 volumes:
   postgres-data:
+  prometheus_data:
+  grafana-loki:

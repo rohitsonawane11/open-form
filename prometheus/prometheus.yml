@@ -1,0 +1,35 @@
+global:
+  # Every target that does not override it. Without this line Prometheus uses
+  # its 1m default, which forces Grafana's $__rate_interval to 4m or more: every
+  # graph then lags minutes behind reality and any window under ~15 minutes
+  # renders empty or jagged. The Grafana datasource declares `timeInterval: 15s`
+  # to match — the two must agree or $__rate_interval is computed from the wrong
+  # base.
+  scrape_interval: 15s
+
+  # Must stay <= scrape_interval, or scrapes queue behind each other.
+  scrape_timeout: 5s
+
+  # Keep equal to scrape_interval: evaluating rules faster than data arrives just
+  # recomputes identical results.
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'nestjs-open-form'
+    # The app's global prefix applies to the metrics controller like any other.
+    metrics_path: /api/v1/metrics
+    static_configs:
+      - targets:
+          - 'host.docker.internal:3000'
+
+  # Prometheus scraping itself. Not on by default in a hand-written config, and
+  # without it you cannot answer "how many series am I storing" — which is the
+  # cardinality panel on the dashboard and the first thing to check when a label
+  # goes wrong.
+  #
+  # `localhost:9090` is correct in THIS target and nowhere else in the stack: the
+  # scraper and the target are the same process. Note the container port 9090,
+  # not the published 9000.
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']

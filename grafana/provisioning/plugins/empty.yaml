@@ -1,0 +1,4 @@
+# grafana/provisioning/plugins/empty.yaml
+# See alerting/empty.yaml — same reason. No app plugins are provisioned.
+apiVersion: 1
+apps: []

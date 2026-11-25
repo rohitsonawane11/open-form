@@ -1,0 +1,50 @@
+# grafana/provisioning/datasources/prometheus.yml
+apiVersion: 1
+
+# Grafana cannot change a provisioned datasource's uid in place: it matches the
+# existing record by name, finds a different uid, and fails the whole
+# provisioning module with "data source not found" — which also stops dashboard
+# provisioning. Listing the old entry here removes it first, so the block below
+# inserts cleanly. Deleting a provisioned datasource loses nothing; its
+# definition is this file.
+deleteDatasources:
+  - name: Prometheus
+    orgId: 1
+
+# Declarative and idempotent: Grafana reconciles to this on every startup, and a
+# datasource listed here cannot be edited in the UI. One reviewed file is the
+# definition, rather than clicks nobody can audit.
+datasources:
+  # Named distinctly as well as uid'd distinctly. A hand-made datasource in this
+  # Grafana is already called `prometheus`, and two similarly-named Prometheus
+  # datasources is how you end up unable to tell which one a panel is using.
+  - name: OpenForms Prometheus
+    type: prometheus
+    # Pinned EXPLICITLY and never changed. Every panel in api-health.json
+    # references this uid; an auto-generated one differs per machine, so a
+    # dashboard exported from here would render "Datasource not found" anywhere
+    # else. This single line is the most common cause of a shared dashboard not
+    # working.
+    #
+    # NOT the bare string "prometheus". If any other datasource in this Grafana
+    # is NAMED `prometheus`, a uid of `prometheus` is ambiguous and Grafana can
+    # resolve a panel's reference to that one instead — silently, and with the
+    # panel still rendering. That happened here: every panel queried a
+    # hand-made `prometheus` datasource pointing at localhost:9000 and returned
+    # "No data" with a plugin error, while this datasource was healthy the whole
+    # time. Namespacing the uid removes the ambiguity.
+    uid: openform-prometheus
+    access: proxy
+    # Container to container: the Compose service name and the CONTAINER port
+    # 9090 — not localhost:9000, which is only meaningful in your browser. The
+    # request is made by the Grafana container, not by you.
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      # MUST match prometheus.yml's global scrape_interval. Grafana computes
+      # $__rate_interval from this value; set it wrong and panels gap when you
+      # zoom in, which reads as missing data rather than a misconfiguration.
+      timeInterval: "15s"
+      queryTimeout: "60s"
+      httpMethod: POST

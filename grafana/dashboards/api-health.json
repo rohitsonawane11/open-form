@@ -1,0 +1,1757 @@
+{
+  "uid": "open-form-api",
+  "title": "OpenForms \u2014 API health",
+  "description": "RED metrics for the OpenForms API, plus the Node runtime signals that explain them. Reads top to bottom: symptoms first, causes below.",
+  "tags": [
+    "open-form",
+    "red",
+    "api"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 2,
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "1h"
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "name": "Restarts",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "openform-prometheus"
+        },
+        "enable": true,
+        "hide": false,
+        "iconColor": "#d03b3b",
+        "expr": "changes(process_start_time_seconds{job=\"nestjs-open-form\"}[$__rate_interval]) > 0",
+        "titleFormat": "Process restart",
+        "step": "60s"
+      }
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "route",
+        "label": "Route",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "openform-prometheus"
+        },
+        "definition": "label_values(http_requests_total, route)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(http_requests_total, route)",
+          "refId": "route"
+        },
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1,
+        "hide": 0
+      },
+      {
+        "name": "method",
+        "label": "Method",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "openform-prometheus"
+        },
+        "definition": "label_values(http_requests_total, method)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(http_requests_total, method)",
+          "refId": "method"
+        },
+        "refresh": 2,
+        "includeAll": true,
+        "multi": true,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "sort": 1,
+        "hide": 0
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Request rate",
+      "description": "Requests per second across every route, excluding /health and the metrics scrape.\n\nNo thresholds: there is no such thing as a bad request rate. Read the shape, not the colour \u2014 a cliff is an outage, a step is a deploy.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openform-prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3987e5"
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "none",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "percentChangeColorMode": "standard",
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(http_requests_total{route=~\"$route\", method=~\"$method\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "req/s"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Error ratio (5xx)",
+      "description": "Share of requests returning 5xx \u2014 a RATIO, not a count, because 5 errors/sec is nothing at 5,000 rps and an outage at 6.\n\nclamp_min on the denominator keeps an idle service at 0 rather than NaN. Amber 1%, red 5%.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openform-prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              },
+              {
+                "color": "#fab219",
+                "value": 0.01
+              },
+              {
+                "color": "#d03b3b",
+                "value": 0.05
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "percentChangeColorMode": "standard",
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(rate(http_requests_total{route=~\"$route\", method=~\"$method\", status_code=~\"5..\"}[$__rate_interval])) or vector(0)) / clamp_min(sum(rate(http_requests_total{route=~\"$route\", method=~\"$method\"}[$__rate_interval])), 0.001)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "5xx"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "p95 latency",
+      "description": "95th percentile request duration, interpolated from the histogram buckets.\n\np95 rather than the mean: 99 requests at 10ms and one at 10s averages to 110ms, which looks healthy while 1 user in 100 waits ten seconds. Amber 300ms, red 1s.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openform-prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              },
+              {
+                "color": "#fab219",
+                "value": 0.3
+              },
+              {
+                "color": "#d03b3b",
+                "value": 1.0
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "value",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "percentChangeColorMode": "standard",
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route=~\"$route\", method=~\"$method\"}[$__rate_interval])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "In flight",
+      "description": "Requests being served at this instant, summed across methods.\n\nA gauge sampled at scrape time, so a spike entirely between two scrapes never existed as far as this panel is concerned. Persistent non-zero on an idle service means the middleware's inc/dec are unbalanced.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openform-prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#199e70"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "graphMode": "area",
+        "colorMode": "none",
+        "textMode": "auto",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true,
+        "percentChangeColorMode": "standard",
+        "showPercentChange": false
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(http_requests_in_flight{job=\"nestjs-open-form\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "in flight"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Request rate by resource",
+      "description": "Traffic grouped by the resource it touches, not by individual route.\n\nWhy grouped: there are ~14 route patterns and the categorical palette holds 8. Cycling hues past 8 produces colours that are indistinguishable under colour-vision deficiency. Grouping also fixes each colour to an entity, so filtering never repaints the survivors \u2014 a topk() panel reassigns colours as ranks shift, and a reader who learned 'forms is orange' is then misled.\n\n'no such endpoint' is every 404. It covers both route labels the middleware produces: `/api/v1{/*splat}` for an unknown path INSIDE the global prefix, where Express 5's catch-all matches, and the literal 'unmatched' for a path outside it, which matches no route at all. It is deliberately grey rather than a palette slot \u2014 it is not a resource. A spike in it is usually someone probing you.\n\nPer-route detail is in the All routes table.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openform-prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 12,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 8,
+            "spanNulls": false,
+            "axisBorderShow": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "auth"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3987e5"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "forms"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d95926"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "submissions"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#199e70"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "public"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#c98500"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "templates"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d55181"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "users"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#008300"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "no such endpoint"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#898781"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(http_requests_total{route=~\"/api/v1/auth.*\", method=~\"$method\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "auth"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(http_requests_total{route=~\"/api/v1/forms(/:formId(/(publish|unpublish))?)?\", method=~\"$method\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "forms"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(rate(http_requests_total{route=~\"/api/v1/forms/:formId/submissions.*\", method=~\"$method\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "submissions"
+        },
+        {
+          "refId": "D",
+          "expr": "sum(rate(http_requests_total{route=~\"/api/v1/public.*\", method=~\"$method\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "public"
+        },
+        {
+          "refId": "E",
+          "expr": "sum(rate(http_requests_total{route=~\"/api/v1/templates.*\", method=~\"$method\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "templates"
+        },
+        {
+          "refId": "F",
+          "expr": "sum(rate(http_requests_total{route=~\"/api/v1/users.*\", method=~\"$method\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "users"
+        },
+        {
+          "refId": "G",
+          "expr": "sum(rate(http_requests_total{route=~\"unmatched|.*splat.*\", method=~\"$method\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "no such endpoint"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Latency quantiles",
+      "description": "p50, p95 and p99 from the same bucket series.\n\nAll three, because p99 alone makes everything look broken and p50 alone makes everything look fine. The colours are an ordinal ramp \u2014 one hue, light to dark \u2014 so the severity order is visible in the colour itself rather than needing the legend.\n\nNever stacked: percentiles do not sum, so a stacked p50+p95+p99 would draw a line that means nothing.\n\nThese are estimates interpolated inside whichever bucket holds the quantile; their accuracy is a function of bucket placement, not of the decimals shown.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openform-prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 8,
+            "spanNulls": false,
+            "axisBorderShow": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "dashed"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              },
+              {
+                "color": "#fab219",
+                "value": 0.3
+              },
+              {
+                "color": "#d03b3b",
+                "value": 1.0
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p50"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#86b6ef"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#3987e5"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p99"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#1c5cab"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(http_request_duration_seconds_bucket{route=~\"$route\", method=~\"$method\"}[$__rate_interval])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route=~\"$route\", method=~\"$method\"}[$__rate_interval])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "p95"
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{route=~\"$route\", method=~\"$method\"}[$__rate_interval])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "p99"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Status code mix",
+      "description": "Responses per second by status class, stacked.\n\nStacking is correct here and wrong on the latency panel: status classes genuinely sum to the total request rate, percentiles do not.\n\nReading 4xx against 5xx separates 'clients are sending rubbish' from 'we are broken' \u2014 identical in an error count, and they need opposite responses. A 422 from answer validation is the API working correctly.\n\nThese four use the reserved status palette, never categorical slots, because the colour here means state rather than identity. 3xx is grey: neither good nor bad.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openform-prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 13
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "pointSize": 8,
+            "spanNulls": false,
+            "axisBorderShow": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "2xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#0ca30c"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "3xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#898781"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "4xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#fab219"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#d03b3b"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(http_requests_total{route=~\"$route\", method=~\"$method\", status_code=~\"2..\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "2xx"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(http_requests_total{route=~\"$route\", method=~\"$method\", status_code=~\"3..\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "3xx"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(rate(http_requests_total{route=~\"$route\", method=~\"$method\", status_code=~\"4..\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "4xx"
+        },
+        {
+          "refId": "D",
+          "expr": "sum(rate(http_requests_total{route=~\"$route\", method=~\"$method\", status_code=~\"5..\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "5xx"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "heatmap",
+      "title": "Latency distribution",
+      "description": "The histogram buckets rendered directly: colour is how many requests landed in that latency band in that time slice.\n\nThis is the one panel the quantile chart cannot replace. Percentiles collapse a distribution to three numbers, so two distinct populations \u2014 a fast cached path and a slow uncached one \u2014 appear as a single meaningless value in the middle. Here they appear as two bands. Bimodality, long tails and a shifting floor are all visible as shape.\n\nSingle-hue sequential ramp (light = few, dark = many). A rainbow scale would imply an ordering between hues that does not exist.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openform-prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 8,
+        "y": 13
+      },
+      "options": {
+        "calculate": false,
+        "color": {
+          "mode": "scheme",
+          "scheme": "Blues",
+          "steps": 64,
+          "reverse": false,
+          "exponent": 0.5,
+          "fill": "#3987e5",
+          "min": null,
+          "max": null,
+          "scale": "exponential"
+        },
+        "cellGap": 2,
+        "cellValues": {
+          "unit": "short"
+        },
+        "filterValues": {
+          "le": 1e-09
+        },
+        "legend": {
+          "show": true
+        },
+        "rowsFrame": {
+          "layout": "auto",
+          "value": "Requests"
+        },
+        "tooltip": {
+          "mode": "single",
+          "yHistogram": true,
+          "showColorScale": true
+        },
+        "yAxis": {
+          "unit": "s",
+          "axisPlacement": "left",
+          "reverse": false
+        },
+        "exemplars": {
+          "color": "rgba(255,0,255,0.7)"
+        },
+        "showValue": "never"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (le) (rate(http_request_duration_seconds_bucket{route=~\"$route\", method=~\"$method\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "legendFormat": "{{le}}",
+          "format": "heatmap"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "All routes",
+      "description": "Per-route detail, and the table view that every chart on this dashboard needs for accessibility \u2014 every value here is reachable without reading a colour.\n\nThis is where individual route patterns live, since the traffic panel groups them. Confirm the Route column shows PATTERNS (/api/v1/forms/:formId); a literal UUID here means the middleware is labelling by resolved path and is about to create one time series per form.\n\nErr% is zero-filled with 'or <same shape> * 0' so a route with no errors reads 0 rather than disappearing from the table.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "openform-prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 13
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ]
+        },
+        "sortBy": [
+          {
+            "displayName": "req/s",
+            "desc": true
+          }
+        ]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#0ca30c",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "req/s"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "reqps"
+              },
+              {
+                "id": "decimals",
+                "value": 3
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Err%"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#0ca30c",
+                      "value": null
+                    },
+                    {
+                      "color": "#fab219",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "#d03b3b",
+                      "value": 0.05
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (route) (rate(http_requests_total{route=~\"$route\", method=~\"$method\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": false,
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "expr": "(sum by (route) (rate(http_requests_total{route=~\"$route\", method=~\"$method\", status_code=~\"5..\"}[$__rate_interval])) or sum by (route) (rate(http_requests_total{route=~\"$route\", method=~\"$method\"}[$__rate_interval])) * 0) / sum by (route) (rate(http_requests_total{route=~\"$route\", method=~\"$method\"}[$__rate_interval]))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": false,
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "C",
+          "expr": "histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_bucket{route=~\"$route\", method=~\"$method\"}[$__rate_interval])))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "editorMode": "code",
+          "range": false,
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "app": true,
+              "instance": true,
+              "job": true
+            },
+            "indexByName": {},
+            "renameByName": {
+              "route": "Route",
+              "Value #A": "req/s",
+              "Value #B": "Err%",
+              "Value #C": "p95"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "row",
+      "title": "Runtime \u2014 the causes behind the symptoms above",
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "panels": [
+        {
+          "id": 11,
+          "type": "timeseries",
+          "title": "Event loop lag p99",
+          "description": "The single best Node health signal. 'Lag' is how long a callback scheduled to run immediately actually waited.\n\nWhen this rises, latency rises on EVERY endpoint at once \u2014 including ones that do no I/O \u2014 while CPU, memory and Postgres all look fine. It is the metric that names that failure, and nothing else on this dashboard explains it.\n\nCandidates here: a large CSV export, JSON parsing near the 256 KiB body limit, or answer validation on an oversized schema. p99 not mean: blocking is bursty, and a 500ms block every ten seconds averages to nothing.\n\nAmber 50ms, red 100ms.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 6,
+            "x": 0,
+            "y": 23
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 8,
+                "spanNulls": false,
+                "axisBorderShow": false,
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "dashed"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                }
+              },
+              "color": {
+                "mode": "palette-classic"
+              },
+              "mappings": [],
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "#0ca30c",
+                    "value": null
+                  },
+                  {
+                    "color": "#fab219",
+                    "value": 0.05
+                  },
+                  {
+                    "color": "#d03b3b",
+                    "value": 0.1
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "p99 lag"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#3987e5"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "showLegend": false,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "nodejs_eventloop_lag_p99_seconds{job=\"nestjs-open-form\"}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "openform-prometheus"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "p99 lag"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "type": "timeseries",
+          "title": "Memory: heap vs RSS",
+          "description": "Two series on ONE axis, both in bytes \u2014 never a dual axis.\n\nRead the GAP between them. Heap is what V8 tracks; RSS is everything the OS gave the process. Heap climbing with RSS is a JavaScript leak. RSS climbing while heap stays flat is a native leak \u2014 the pg driver, argon2, or Buffers from CSV export.\n\nA sawtooth is healthy: that is GC working. Alert on the trend over hours, never on the level \u2014 V8 holds memory high because it collects lazily, and 'high and stable' is normal.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 6,
+            "x": 6,
+            "y": 23
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 8,
+                "spanNulls": false,
+                "axisBorderShow": false,
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                }
+              },
+              "color": {
+                "mode": "palette-classic"
+              },
+              "mappings": [],
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "#0ca30c",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "heap used"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#3987e5"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "rss"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#d95926"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "mean",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "nodejs_heap_size_used_bytes{job=\"nestjs-open-form\"}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "openform-prometheus"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "heap used"
+            },
+            {
+              "refId": "B",
+              "expr": "process_resident_memory_bytes{job=\"nestjs-open-form\"}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "openform-prometheus"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "rss"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "type": "timeseries",
+          "title": "CPU",
+          "description": "CPU seconds consumed per second \u2014 i.e. cores in use. 1.0 means one full core.\n\nAbove 1.0 for a single-threaded process means the libuv threadpool and GC threads are busy too: argon2 hashing runs in that pool, with 4 threads by default, so five concurrent logins queue.\n\nDeliberately has no threshold. A well-utilised box is what you are paying for, and CPU alerts fire during every CSV export while staying silent through every real outage.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 6,
+            "x": 12,
+            "y": 23
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 8,
+                "spanNulls": false,
+                "axisBorderShow": false,
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                }
+              },
+              "color": {
+                "mode": "palette-classic"
+              },
+              "mappings": [],
+              "min": 0,
+              "decimals": 3,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "#0ca30c",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "cores"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#c98500"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "showLegend": false,
+              "displayMode": "list",
+              "placement": "bottom",
+              "calcs": []
+            },
+            "tooltip": {
+              "mode": "single",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "rate(process_cpu_seconds_total{job=\"nestjs-open-form\"}[$__rate_interval])",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "openform-prometheus"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "cores"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "type": "timeseries",
+          "title": "Active handles",
+          "description": "libuv handles holding the event loop open, by type. WriteStream is stdout/stderr; Server is the HTTP listener.\n\nWatch Socket: a count that climbs monotonically and never returns to baseline means connections are not being closed. It predicts file-descriptor exhaustion \u2014 EMFILE, a total failure to accept connections \u2014 by hours.\n\nThe `type` label is a C++ class name, so it is bounded and safe to break out.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "openform-prometheus"
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 6,
+            "x": 18,
+            "y": 23
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 8,
+                "spanNulls": false,
+                "axisBorderShow": false,
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                }
+              },
+              "color": {
+                "mode": "palette-classic"
+              },
+              "mappings": [],
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "#0ca30c",
+                    "value": null
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "lastNotNull",
+                "mean",
+                "max"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "nodejs_active_handles{job=\"nestjs-open-form\"}",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "openform-prometheus"
+              },
+              "editorMode": "code",
+              "range": true,
+              "legendFormat": "{{{{type}}}}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

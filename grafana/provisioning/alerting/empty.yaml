@@ -1,0 +1,16 @@
+# grafana/provisioning/alerting/empty.yaml
+#
+# Intentionally empty. Mounting ./grafana/provisioning over
+# /etc/grafana/provisioning replaces the WHOLE directory, including the empty
+# alerting/ and plugins/ subdirectories the image ships — and Grafana logs an
+# error for each missing one on every start.
+#
+# A placeholder named .gitkeep is worse: Grafana scans every file here and warns
+# about any suffix other than .yaml/.yml/.json. So the quiet option is a valid
+# provisioning file that declares nothing.
+#
+# This series provisions alerts through Prometheus rule files and Alertmanager
+# (chapter 12), not Grafana's own alerting engine — the rules then live beside
+# the metrics, promtool can check them, and they work whether Grafana is running
+# or not.
+apiVersion: 1
